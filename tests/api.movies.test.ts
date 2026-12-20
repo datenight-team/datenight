@@ -14,7 +14,7 @@ vi.mock('@/lib/db', () => ({
     $transaction: vi.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
   },
 }))
-vi.mock('@/lib/seerr', () => ({ requestMovie: vi.fn(), deleteMedia: vi.fn(), deleteFromService: vi.fn() }))
+vi.mock('@/lib/seerr', () => ({ requestMovie: vi.fn(), deleteMedia: vi.fn(), deleteMediaFile: vi.fn().mockResolvedValue(true) }))
 vi.mock('@/lib/streaming', () => ({ syncMovieProviders: vi.fn().mockResolvedValue(undefined) }))
 
 import { prisma } from '@/lib/db'
@@ -154,6 +154,7 @@ describe('DELETE /api/movies/[id]/seerr', () => {
 
   it('returns { ok: true } when Seerr deletion succeeds', async () => {
     vi.mocked(prisma.movie.findUnique).mockResolvedValue({ ...movie, seerrMediaId: '42' } as any)
+    vi.mocked(seerr.deleteMediaFile).mockResolvedValue(true)
     vi.mocked(seerr.deleteMedia).mockResolvedValue(true)
     const req = new Request('http://localhost/api/movies/1/seerr', { method: 'DELETE' })
     const res = await DELETE_SEERR(req, { params: { id: '1' } } as any)

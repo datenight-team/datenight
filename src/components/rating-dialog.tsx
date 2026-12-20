@@ -162,7 +162,7 @@ export function RatingDialog({ movie, open, onClose, onComplete, userNames }: Ra
               <div key={r.user} className="bg-background border border-border rounded-lg p-3">
                 <div className="flex justify-between items-center mb-1">
                   <span className="font-semibold text-foreground text-sm">{userNames[r.user as User]}</span>
-                  <ThumbRating value={r.rating} readonly size="sm" />
+                  <ThumbRating value={r.rating ?? undefined} readonly size="sm" />
                 </div>
                 <p className="text-muted-foreground text-xs italic">&ldquo;{r.quote}&rdquo;</p>
               </div>

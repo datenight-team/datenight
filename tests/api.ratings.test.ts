@@ -192,7 +192,7 @@ describe('DELETE /api/ratings', () => {
 describe('POST /api/movies/[id]/watched', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('marks movie as watched and triggers Seerr delete', async () => {
+  it('marks movie as watched without deleting anything in Seerr', async () => {
     vi.mocked(prisma.movie.findUnique).mockResolvedValue(movie as any)
     vi.mocked(prisma.movie.update).mockResolvedValue({ ...movie, status: 'watched' } as any)
     vi.mocked(seerr.deleteMedia).mockResolvedValue(true)
@@ -200,7 +200,7 @@ describe('POST /api/movies/[id]/watched', () => {
     const req = new Request('http://localhost/api/movies/1/watched', { method: 'POST' })
     const res = await POST_WATCHED(req, { params: { id: '1' } })
     expect(res.status).toBe(200)
-    expect(seerr.deleteMedia).toHaveBeenCalledWith(42)
+    expect(seerr.deleteMedia).not.toHaveBeenCalled()
     expect(prisma.movie.update).toHaveBeenCalledWith({
       where: { id: 1 },
       data: { status: 'watched', watchedAt: expect.any(Date) },
