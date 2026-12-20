@@ -115,6 +115,6 @@ describe('FilterBar', () => {
         extraPills={[{ label: 'Streamable', active: true, onToggle: vi.fn() }]}
       />
     )
-    expect(screen.getByText('Streamable').closest('button')).toHaveClass('bg-success')
+    expect(screen.getByText('Streamable').closest('button')).toHaveAttribute('aria-pressed', 'true')
   })
 })

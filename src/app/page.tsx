@@ -9,5 +9,5 @@ export default async function Home() {
   if (count === 0) {
     redirect('/setup')
   }
-  redirect('/watchlist')
+  redirect('/tonight')
 }

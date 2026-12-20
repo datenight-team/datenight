@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { syncMovieProviders } from '@/lib/streaming'
+import { sealRatings } from '@/lib/ratings'
 
 export async function GET() {
   const movies = await prisma.movie.findMany({
@@ -9,7 +10,7 @@ export async function GET() {
     orderBy: { sortOrder: 'asc' },
     include: { ratings: true, streamingProviders: true },
   })
-  return NextResponse.json(movies)
+  return NextResponse.json(movies.map((m) => ({ ...m, ratings: sealRatings(m.ratings) })))
 }
 
 export async function POST(req: Request) {

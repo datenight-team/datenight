@@ -26,6 +26,7 @@ describe('MobileHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: /more options/i }))
     await waitFor(() => {
       expect(screen.getByText('Browse Criterion')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /recommendations/i })).toHaveAttribute('href', '/recommendations')
       expect(screen.getByText('Browse IMDB')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /sync plex/i })).toBeInTheDocument()
       expect(screen.getByText(/ask claude/i)).toBeInTheDocument()

@@ -3,6 +3,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { WatchedClient } from '@/components/watched-client'
 import type { Movie, User, Rating } from '@/types'
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+
 // next/image doesn't work in jsdom — render a plain img instead
 vi.mock('next/image', () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
@@ -154,5 +156,21 @@ describe('WatchedClient needs-review filters', () => {
     expect(screen.getByText('Only Alice Rated')).toBeInTheDocument()
     expect(screen.getByText('Only Bob Rated')).toBeInTheDocument()
     expect(screen.getByText('Neither Rated')).toBeInTheDocument()
+  })
+})
+
+describe('WatchedClient put back on the list', () => {
+  it('is offered only before anyone has rated, and removes the film when it works', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<WatchedClient movies={movies} userNames={userNames} />)
+    fireEvent.click(screen.getByRole('button', { name: /reviews for akira/i }))
+    expect(screen.queryByText(/put back/i)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('modal-close-btn'))
+    fireEvent.click(screen.getByRole('button', { name: /reviews for sunrise/i }))
+    fireEvent.click(screen.getByText(/put back/i))
+    expect(await screen.findByText(/sunrise is back on the list/i)).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/movies/3/watched', { method: 'DELETE' })
+    expect(screen.queryByRole('button', { name: /reviews for sunrise/i })).not.toBeInTheDocument()
   })
 })

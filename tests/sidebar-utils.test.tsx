@@ -54,6 +54,6 @@ describe('StreamingRefreshButton', () => {
     vi.mocked(global.fetch).mockResolvedValueOnce({ ok: false } as any)
     render(<StreamingRefreshButton />)
     fireEvent.click(screen.getByRole('button', { name: /refresh streaming/i }))
-    await waitFor(() => expect(screen.getByText('Failed')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/failed/i)).toBeInTheDocument())
   })
 })

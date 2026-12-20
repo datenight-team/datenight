@@ -53,7 +53,8 @@ export interface Rating {
   id: number
   movieId: number
   user: User
-  rating: RatingValue
+  /** null while sealed: the other person has not rated yet */
+  rating: RatingValue | null
   quote: string
   submittedAt: Date | string
 }

@@ -89,7 +89,7 @@ describe('MovieReviewModal', () => {
     expect(screen.getByText('You disagreed')).toBeInTheDocument()
   })
 
-  it('shows No review yet placeholder for a user with no rating', () => {
+  it('says who is missing and keeps a lone verdict sealed', () => {
     const oneRating: Rating[] = [ratings[0]]
     render(
       <MovieReviewModal
@@ -98,7 +98,8 @@ describe('MovieReviewModal', () => {
       />
     )
     expect(screen.getByText('No review yet')).toBeInTheDocument()
-    expect(screen.getByText(/A masterpiece of world cinema/)).toBeInTheDocument()
+    expect(screen.getByText(/sealed/i)).toBeInTheDocument()
+    expect(screen.queryByText(/A masterpiece of world cinema/)).not.toBeInTheDocument()
   })
 
   it('shows No reviews yet when no ratings at all', () => {

@@ -14,7 +14,7 @@ describe('MobileBottomNav', () => {
     expect(screen.getByText('List')).toBeInTheDocument()
     expect(screen.getByText('Watched')).toBeInTheDocument()
     expect(screen.getByText('Add')).toBeInTheDocument()
-    expect(screen.getByText('Recs')).toBeInTheDocument()
+    expect(screen.getByText('Tonight')).toBeInTheDocument()
     expect(screen.getByText('Match')).toBeInTheDocument()
   })
 
@@ -23,7 +23,7 @@ describe('MobileBottomNav', () => {
     expect(screen.getByRole('link', { name: /list/i })).toHaveAttribute('href', '/watchlist')
     expect(screen.getByRole('link', { name: /watched/i })).toHaveAttribute('href', '/watched')
     expect(screen.getByRole('link', { name: /add/i })).toHaveAttribute('href', '/add')
-    expect(screen.getByRole('link', { name: /recs/i })).toHaveAttribute('href', '/recommendations')
+    expect(screen.getByRole('link', { name: /tonight/i })).toHaveAttribute('href', '/tonight')
     expect(screen.getByRole('link', { name: /match/i })).toHaveAttribute('href', '/match-night')
   })
 
@@ -32,28 +32,13 @@ describe('MobileBottomNav', () => {
     expect(screen.queryByText('Settings')).not.toBeInTheDocument()
   })
 
-  it('highlights the active tab', () => {
+  it('marks only the current tab', () => {
     render(<MobileBottomNav />)
-    const listLink = screen.getByRole('link', { name: /list/i })
-    expect(listLink).toHaveClass('text-foreground')
-    const iconSpan = listLink.querySelector('span')
-    expect(iconSpan).toHaveClass('bg-primary')
-    const watchedLink = screen.getByRole('link', { name: /watched/i })
-    expect(watchedLink).not.toHaveClass('text-foreground')
-    const inactiveIconSpan = watchedLink.querySelector('span')
-    expect(inactiveIconSpan).not.toHaveClass('bg-primary')
+    expect(screen.getByRole('link', { name: /list/i })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /watched/i })).not.toHaveAttribute('aria-current')
   })
 
-  it('applies bold font weight to the active tab label', () => {
-    render(<MobileBottomNav />)
-    const listLink = screen.getByRole('link', { name: /list/i })
-    const spans = listLink.querySelectorAll('span')
-    // spans[0] = icon (aria-hidden), spans[1] = label, spans[2] = dot indicator
-    const labelSpan = spans[1]
-    expect(labelSpan).toHaveClass('font-bold')
-  })
-
-  it('wraps tab emoji icons with aria-hidden', () => {
+  it('hides tab icons from screen readers', () => {
     render(<MobileBottomNav />)
     const links = screen.getAllByRole('link')
     links.forEach((link) => {

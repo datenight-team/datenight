@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import { USER_KEYS } from '@/lib/users'
+import { sealRatings } from '@/lib/ratings'
 import type { User, RatingValue } from '@/types'
 
 interface RatingBody {
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   const ratings = await prisma.rating.findMany({ where: { movieId } })
   const complete = ratings.length === 2
 
-  return NextResponse.json({ complete, ratings }, { status: 201 })
+  return NextResponse.json({ complete, ratings: sealRatings(ratings) }, { status: 201 })
 }
 
 export async function PATCH(req: Request) {
@@ -65,7 +66,7 @@ export async function PATCH(req: Request) {
   }
 
   const ratings = await prisma.rating.findMany({ where: { movieId } })
-  return NextResponse.json({ ratings }, { status: 200 })
+  return NextResponse.json({ ratings: sealRatings(ratings) }, { status: 200 })
 }
 
 export async function DELETE(req: Request) {
@@ -85,5 +86,5 @@ export async function DELETE(req: Request) {
   }
 
   const ratings = await prisma.rating.findMany({ where: { movieId } })
-  return NextResponse.json({ ratings }, { status: 200 })
+  return NextResponse.json({ ratings: sealRatings(ratings) }, { status: 200 })
 }

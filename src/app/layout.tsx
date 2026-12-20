@@ -1,5 +1,5 @@
 // src/app/layout.tsx
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { Sidebar } from '@/components/sidebar'
 import { MobileHeader } from '@/components/mobile-header'
@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   title: 'Date Night',
   description: 'Our Criterion Collection watchlist',
 }
+
+export const viewport: Viewport = { viewportFit: 'cover', themeColor: '#141d58' }
 
 const THEME_SCRIPT = `
 try {
@@ -25,24 +27,19 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Work+Sans:wght@400;500;600;700&display=swap" />
+        <link rel="preload" href="/fonts/bagel-fat-one-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static inline script, no user input */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex flex-col h-screen">
+      <body className="flex h-dvh flex-col">
         <MobileHeader />
         <div className="flex flex-1 overflow-hidden bg-background">
           <div className="hidden md:flex h-full">
             <Sidebar />
           </div>
-          <main
-            className="flex-1 overflow-y-auto pb-20 md:pb-0"
-            style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}
-          >
-            {children}
-          </main>
+          <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
         </div>
         <MobileBottomNav />
       </body>

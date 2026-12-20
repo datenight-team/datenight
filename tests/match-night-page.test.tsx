@@ -23,6 +23,7 @@ function jsonResponse(data: unknown) {
 describe('MatchNightPage', () => {
   beforeEach(() => {
     mockFetch.mockReset()
+    localStorage.clear()
     mockFetch.mockImplementation((url: string) => {
       if (url.includes('/api/user-names')) return jsonResponse({ user1: 'Ian', user2: 'Krista' })
       if (url.includes('/api/match-night/next')) return jsonResponse({ candidate })

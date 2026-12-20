@@ -1,203 +1,158 @@
-// src/app/watchlist/page.tsx
 'use client'
-import { useState, useEffect, useCallback } from 'react'
-import { Clapperboard } from 'lucide-react'
-import { MovieRow } from '@/components/movie-row'
-import { RatingDialog } from '@/components/rating-dialog'
+import { useState } from 'react'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { FilmSheet } from '@/components/film-sheet'
 import { FilterBar } from '@/components/filter-bar'
-import type { Movie, User, StreamingProvider } from '@/types'
+import { MovieRow } from '@/components/movie-row'
+import { Notice, useNotice } from '@/components/notice'
+import { Page } from '@/components/page'
+import { RatingDialog } from '@/components/rating-dialog'
+import { Empty, LoadFailed, Skeleton } from '@/components/states'
+import { useFilms } from '@/hooks/use-films'
+import { send } from '@/lib/api'
+import { groupOf, myProviders, type FilmGroup } from '@/lib/films'
+import type { Movie } from '@/types'
 
-// 'deleted' is intentionally omitted — it's a transient Seerr state with no
-// useful filter action for the user on the watchlist.
-const STATUS_BUTTONS = [
-  { label: 'Not Requested', value: 'not_requested' },
-  { label: 'Queued', value: 'pending' },
-  { label: 'Downloading', value: 'processing' },
-  { label: 'Ready', value: 'available' },
+const GROUPS: { value: FilmGroup; label: string }[] = [
+  { value: 'ready', label: 'Ready' },
+  { value: 'coming', label: 'On the way' },
+  { value: 'wanted', label: 'Not downloaded' },
 ]
 
-function getMatchingProviders(movie: Movie, serviceIds: number[]): StreamingProvider[] {
-  return (movie.streamingProviders ?? []).filter((p) => serviceIds.includes(p.providerId))
-}
-
-const STATUS_ORDER: Record<string, number> = {
-  available: 0,
-  processing: 1,
-  pending: 2,
-  not_requested: 3,
-}
-
-function sortByStatus(movies: Movie[]): Movie[] {
-  return [...movies].sort(
-    (a, b) =>
-      (STATUS_ORDER[a.seerrStatus] ?? 99) - (STATUS_ORDER[b.seerrStatus] ?? 99)
-  )
-}
-
 export default function WatchlistPage() {
-  const [movies, setMovies] = useState<Movie[]>([])
-  const [loading, setLoading] = useState(true)
-  const [ratingTarget, setRatingTarget] = useState<Movie | null>(null)
-  const [userNames, setUserNames] = useState<Record<User, string>>({ user1: 'User 1', user2: 'User 2' })
-  const [seerrUrl, setSeerrUrl] = useState<string | null>(null)
-  const [streamingServiceIds, setStreamingServiceIds] = useState<number[]>([])
+  const { movies, setMovies, userNames, seerrUrl, serviceIds, state, load, refresh } = useFilms()
+  const { notice, show, error, clear } = useNotice()
+  const [openId, setOpenId] = useState<number | null>(null)
+  const [rating, setRating] = useState<Movie | null>(null)
   const [search, setSearch] = useState('')
-  const [activeFilter, setActiveFilter] = useState<string | null>(null)
-  const [streamableOnly, setStreamableOnly] = useState(false)
+  const [group, setGroup] = useState<string | null>(null)
+  const [streamable, setStreamable] = useState(false)
 
-  const fetchMovies = useCallback(async () => {
-    const data = await fetch('/api/movies').then((r) => r.json())
-    setMovies(sortByStatus(data))
-  }, [])
+  const open = movies.find((m) => m.id === openId)
+  const shown = movies.filter(
+    (m) =>
+      m.title.toLowerCase().includes(search.trim().toLowerCase()) &&
+      (!streamable || myProviders(m, serviceIds).length > 0) &&
+      (group === null || groupOf(m, serviceIds) === group)
+  )
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    const load = async () => {
-      try {
-        const [moviesData, namesData, configData] = await Promise.all([
-          fetch('/api/movies', { signal: controller.signal }).then((r) => r.json()),
-          fetch('/api/user-names', { signal: controller.signal }).then((r) => r.json()),
-          fetch('/api/config', { signal: controller.signal }).then((r) => r.json()),
-        ])
-        setMovies(sortByStatus(moviesData))
-        setUserNames(namesData)
-        setSeerrUrl(configData.seerrUrl ?? null)
-        try {
-          setStreamingServiceIds(JSON.parse(configData.streamingServices || '[]'))
-        } catch {
-          setStreamingServiceIds([])
-        }
-      } catch (err: unknown) {
-        if (err instanceof Error && err.name === 'AbortError') return
-        throw err
-      } finally {
-        setLoading(false)
+  const download = async (movie: Movie) => {
+    setOpenId(null)
+    try {
+      await send(`/api/movies/${movie.id}/download`, 'POST')
+      show({ text: `${movie.title} is queued to download.` })
+      await refresh()
+    } catch {
+      error(`Couldn't request ${movie.title}. Check the Seerr settings.`, () => download(movie))
+    }
+  }
+  const move = async (movie: Movie, newIndex: number) => {
+    const before = movies
+    const next = movies.filter((m) => m.id !== movie.id)
+    next.splice(newIndex, 0, movie)
+    setMovies(next)
+    try {
+      await send(`/api/movies/${movie.id}/reorder`, 'PATCH', { newIndex })
+    } catch {
+      setMovies(before)
+      error(`Couldn't move ${movie.title}.`, () => move(movie, newIndex))
+    }
+  }
+  const remove = async (movie: Movie, deleteFile: boolean) => {
+    setOpenId(null)
+    try {
+      if (deleteFile) {
+        const { ok } = await send<{ ok: boolean }>(`/api/movies/${movie.id}/seerr`, 'DELETE')
+        if (!ok) throw new Error('file not deleted')
       }
+      await send(`/api/movies/${movie.id}`, 'DELETE')
+      setMovies((prev) => prev.filter((m) => m.id !== movie.id))
+      show({ text: `${movie.title} removed${deleteFile ? ' and its file deleted' : ''}.` })
+    } catch {
+      error(
+        deleteFile ? `Couldn't delete the file, so ${movie.title} is still on the list.` : `Couldn't remove ${movie.title}.`,
+        () => remove(movie, deleteFile)
+      )
     }
-
-    load()
-    return () => controller.abort()
-  }, [])
-
-  useEffect(() => {
-    window.addEventListener('streaming-refreshed', fetchMovies)
-    return () => window.removeEventListener('streaming-refreshed', fetchMovies)
-  }, [fetchMovies])
-
-  const lowerSearch = search.toLowerCase()
-  const filteredMovies = movies.filter((m) => {
-    if (!m.title.toLowerCase().includes(lowerSearch)) return false
-    if (streamableOnly && getMatchingProviders(m, streamingServiceIds).length === 0) return false
-    return activeFilter === null || m.seerrStatus === activeFilter
-  })
-
-  const handleForceDownload = async (movieId: number) => {
-    await fetch(`/api/movies/${movieId}/download`, { method: 'POST' })
-    fetchMovies()
+  }
+  const undoWatched = async (movie: Movie) => {
+    try {
+      await send(`/api/movies/${movie.id}/watched`, 'DELETE')
+      await refresh()
+    } catch {
+      error(`Couldn't put ${movie.title} back on the list.`, () => undoWatched(movie))
+    }
+  }
+  const closeRating = async (outcome: 'unmarked' | 'marked' | 'rated') => {
+    const movie = rating
+    setRating(null)
+    if (!movie || outcome === 'unmarked') return
+    if (outcome === 'marked') {
+      show({ text: `${movie.title} moved to Watched.`, action: { label: 'Undo', run: () => undoWatched(movie) } })
+    }
+    await refresh().catch(() => error("Couldn't refresh the list.", load))
   }
 
-  const handleRemove = async (movieId: number, opts: { seerr: boolean }) => {
-    setMovies((prev) => prev.filter((m) => m.id !== movieId))
-    if (opts.seerr) {
-      await fetch(`/api/movies/${movieId}/seerr`, { method: 'DELETE' })
-    }
-    await fetch(`/api/movies/${movieId}`, { method: 'DELETE' })
-  }
-
-  const readyCount = movies.filter((m) => m.seerrStatus === 'available').length
+  const filtering = search !== '' || group !== null || streamable
+  const readyCount = movies.filter((m) => groupOf(m, serviceIds) === 'ready').length
 
   return (
-    <div className="p-6 max-w-4xl">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-display font-bold text-foreground">Up Next</h1>
-        {!loading && (
-          <span className="text-xs bg-card text-muted-foreground border border-border px-3 py-1 rounded-full">
-            {movies.length} movies · {readyCount} ready
-          </span>
-        )}
-      </div>
-
-      {loading ? (
-        <div className="space-y-2">
-          {[...Array(3)].map((_, i) => (
-            <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list, never reordered
-              key={i}
-              className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-3 animate-pulse"
-            >
-              <div className="w-5 h-5 bg-muted rounded" />
-              <div className="w-9 h-14 bg-muted rounded flex-shrink-0" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3 bg-muted rounded w-2/3" />
-                <div className="h-2 bg-muted rounded w-1/3" />
-              </div>
-              <div className="w-16 h-5 bg-muted rounded-full" />
-            </div>
-          ))}
-        </div>
-      ) : (
+    <Page title="Watch List" aside={state === 'ready' ? `${movies.length} films, ${readyCount} ready` : undefined}>
+      <Notice notice={notice} onClear={clear} />
+      {state === 'loading' && <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}</div>}
+      {state === 'error' && <LoadFailed onRetry={load} />}
+      {state === 'ready' && movies.length === 0 && (
+        <Empty title="No films yet">
+          <p>Paste an IMDB or Criterion link to add your first one.</p>
+          <Button asChild><Link href="/add">Add a film</Link></Button>
+        </Empty>
+      )}
+      {state === 'ready' && movies.length > 0 && (
         <>
           <FilterBar
             search={search}
             onSearchChange={setSearch}
-            buttons={STATUS_BUTTONS}
-            activeButton={activeFilter}
-            onButtonChange={setActiveFilter}
-            extraPills={
-              streamingServiceIds.length > 0
-                ? [{ label: 'Streamable', active: streamableOnly, onToggle: () => setStreamableOnly((v) => !v) }]
-                : undefined
-            }
+            buttons={GROUPS}
+            activeButton={group}
+            onButtonChange={setGroup}
+            extraPills={serviceIds.length > 0 ? [{ label: 'Streamable', active: streamable, onToggle: () => setStreamable((v) => !v) }] : undefined}
           />
-
-          <div>
-            {filteredMovies.map((movie, index) => {
-              const matchingProviders = getMatchingProviders(movie, streamingServiceIds)
-              return (
-                <MovieRow
-                  key={movie.id}
-                  movie={movie}
-                  position={index + 1}
-                  seerrUrl={seerrUrl}
-                  streamingProviders={matchingProviders}
-                  streamingLink={movie.streamingLink ?? null}
-                  onMarkWatched={setRatingTarget}
-                  onForceDownload={handleForceDownload}
-                  onRemove={handleRemove}
-                />
-              )
-            })}
-          </div>
-
-          {filteredMovies.length === 0 && (
-            <div className="text-center text-muted-foreground mt-16">
-              <Clapperboard className="w-10 h-10 mx-auto mb-4" aria-hidden="true" />
-              <p className="font-medium text-foreground">{search || activeFilter ? 'No movies match your filter' : 'No movies yet'}</p>
-              <p className="text-sm mt-1">
-                {streamableOnly
-                  ? 'Configure your streaming services in Settings'
-                  : search || activeFilter
-                  ? 'Try clearing the search or filter'
-                  : 'Tap + below to add your first film'}
-              </p>
-            </div>
+          {shown.length === 0 && filtering && (
+            <Empty title="No films match">
+              <Button variant="outline" onClick={() => { setSearch(''); setGroup(null); setStreamable(false) }}>Clear search and filters</Button>
+            </Empty>
           )}
+          {GROUPS.map(({ value, label }) => {
+            const films = shown.filter((m) => groupOf(m, serviceIds) === value)
+            return films.length === 0 ? null : (
+              <section key={value} aria-labelledby={`group-${value}`} className="mt-7">
+                <h2 id={`group-${value}`} className="mb-1 text-lg font-bold">
+                  {label} <span className="font-medium text-muted-foreground">{films.length}</span>
+                </h2>
+                <ul className="divide-y">
+                  {films.map((m) => <li key={m.id}><MovieRow movie={m} serviceIds={serviceIds} onOpen={() => setOpenId(m.id)} /></li>)}
+                </ul>
+              </section>
+            )
+          })}
         </>
       )}
-
-      {ratingTarget && (
-        <RatingDialog
-          movie={ratingTarget}
-          open={true}
-          userNames={userNames}
-          onClose={() => setRatingTarget(null)}
-          onComplete={() => {
-            setRatingTarget(null)
-            fetchMovies()
-          }}
+      {open && (
+        <FilmSheet
+          movie={open}
+          serviceIds={serviceIds}
+          seerrUrl={seerrUrl}
+          index={movies.indexOf(open)}
+          total={movies.length}
+          onClose={() => setOpenId(null)}
+          onWatched={() => { setOpenId(null); setRating(open) }}
+          onDownload={() => download(open)}
+          onMove={(i) => move(open, i)}
+          onRemove={(deleteFile) => remove(open, deleteFile)}
         />
       )}
-    </div>
+      {rating && <RatingDialog movie={rating} open userNames={userNames} onClose={closeRating} />}
+    </Page>
   )
 }

@@ -63,23 +63,15 @@ export async function deleteMedia(seerrMediaId: number): Promise<boolean> {
   }
 }
 
-export async function deleteFromService(tmdbId: number): Promise<boolean> {
+/** Deletes the film's file through Seerr. False means the file may still be there. */
+export async function deleteMediaFile(seerrMediaId: number): Promise<boolean> {
   try {
     const { seerrUrl, seerrApiKey } = await getConfig()
-    const res = await fetch(`${seerrUrl}/api/v1/movie/${tmdbId}`, {
+    const res = await fetch(`${seerrUrl}/api/v1/media/${seerrMediaId}/file`, {
+      method: 'DELETE',
       headers: { 'X-Api-Key': seerrApiKey },
     })
-    if (!res.ok) return false
-    const data = await res.json()
-    const media = data.mediaInfo
-    if (!media || media.serviceId === null || media.serviceId === undefined) return false
-    if (media.externalServiceId === null || media.externalServiceId === undefined) return false
-
-    const delRes = await fetch(
-      `${seerrUrl}/api/v1/service/radarr/${media.serviceId}/movie/${media.externalServiceId}`,
-      { method: 'DELETE', headers: { 'X-Api-Key': seerrApiKey } }
-    )
-    return delRes.ok
+    return res.ok
   } catch {
     return false
   }

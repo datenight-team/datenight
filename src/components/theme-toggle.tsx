@@ -1,12 +1,12 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Moon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const [dark, setDark] = useState(
-    () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  )
+  // The server can't know the theme, so read it after hydration.
+  const [dark, setDark] = useState(false)
+  useEffect(() => setDark(document.documentElement.classList.contains('dark')), [])
 
   function toggle() {
     const next = !dark
@@ -18,9 +18,9 @@ export function ThemeToggle({ className }: { className?: string }) {
   }
 
   return (
-    <div className={cn('flex items-center justify-between gap-2 px-3 py-2 rounded-lg', className)}>
-      <span className="flex items-center gap-2.5 text-xs font-medium text-muted-foreground">
-        <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+    <div className={cn('flex items-center justify-between gap-2 min-h-11 px-3 rounded-lg', className)}>
+      <span className="flex items-center gap-3 text-sm font-medium opacity-90">
+        <Moon className="h-4 w-4" aria-hidden="true" />
         Dark Mode
       </span>
       <button
@@ -30,17 +30,15 @@ export function ThemeToggle({ className }: { className?: string }) {
         aria-label="Toggle dark mode"
         onClick={toggle}
         className={cn(
-          'w-[34px] h-5 rounded-full transition-colors relative flex-shrink-0',
-          dark ? 'bg-primary' : 'bg-border'
+          'relative h-11 w-12 shrink-0 rounded-lg before:absolute before:inset-x-0 before:top-2 before:h-7 before:rounded-full before:transition-colors',
+          dark ? 'before:bg-stage' : 'before:bg-[#7d88cf]'
         )}
-        suppressHydrationWarning
       >
         <span
           className={cn(
-            'block w-4 h-4 rounded-full bg-white transition-transform absolute top-0.5 left-0.5',
-            dark && 'translate-x-3.5'
+            'absolute left-1 top-3 block h-5 w-5 rounded-full bg-white transition-transform',
+            dark && 'translate-x-5 bg-stage-ink'
           )}
-          suppressHydrationWarning
         />
       </button>
     </div>

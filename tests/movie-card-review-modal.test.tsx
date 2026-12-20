@@ -40,20 +40,7 @@ describe('MovieCard — review modal trigger', () => {
     render(<MovieCard movie={{ ...movie, ratings }} userNames={userNames} />)
     // Click the trigger button
     fireEvent.click(screen.getByRole('button', { name: /view reviews for Seven Samurai/i }))
-    // Both quotes now visible in the modal — check for both to ensure modal opened
-    // The modal shows full quotes without truncation
-    const quotes = screen.getAllByText(/An epic masterpiece/)
-    expect(quotes.length).toBeGreaterThanOrEqual(2) // At least 2: one from card line-clamp, one from modal
-    expect(screen.getAllByText(/Completely gripping/).length).toBeGreaterThanOrEqual(2)
-  })
-
-  it('does not open the modal when an Edit button is clicked', () => {
-    render(<MovieCard movie={{ ...movie, ratings }} userNames={userNames} />)
-    const editButtons = screen.getAllByRole('button', { name: /edit/i })
-    fireEvent.click(editButtons[0])
-    // Edit dialog opens instead — check that the edit field exists (textarea with quote)
-    // This proves the edit dialog opened, not the review modal
-    const textarea = screen.getByPlaceholderText('A sentence or two about the film...')
-    expect(textarea).toHaveValue('An epic masterpiece.')
+    expect(screen.getByText(/An epic masterpiece/)).toBeInTheDocument()
+    expect(screen.getByText(/Completely gripping/)).toBeInTheDocument()
   })
 })

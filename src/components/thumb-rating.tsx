@@ -20,6 +20,8 @@ export function ThumbRating({ value, onChange, readonly = false, size = 'md' }: 
     return (
       <span
         className={cn(value === 'up' ? 'text-success' : 'text-rose')}
+        role="img"
+        aria-label={value === 'up' ? 'Thumbs up' : 'Thumbs down'}
         title={value === 'up' ? 'Thumbs up' : 'Thumbs down'}
       >
         {value === 'up' ? <ThumbsUp className={sz} /> : <ThumbsDown className={sz} />}
@@ -35,10 +37,10 @@ export function ThumbRating({ value, onChange, readonly = false, size = 'md' }: 
           type="button"
           onClick={() => onChange?.(v)}
           className={cn(
-            'transition-all duration-75 rounded-lg p-2',
+            'transition-transform duration-150 rounded-xl p-4',
             value === v
-              ? v === 'up' ? 'bg-success-bg text-success ring-2 ring-success scale-110' : 'bg-rose-bg text-rose ring-2 ring-rose scale-110'
-              : 'text-muted-foreground opacity-40 hover:opacity-80 hover:scale-105'
+              ? v === 'up' ? 'bg-success-bg text-success ring-2 ring-success -rotate-3 scale-105' : 'bg-rose-bg text-rose ring-2 ring-rose -rotate-3 scale-105'
+              : 'text-muted-foreground bg-muted hover:bg-accent'
           )}
           aria-label={v === 'up' ? 'Thumbs up' : 'Thumbs down'}
           aria-pressed={value === v}

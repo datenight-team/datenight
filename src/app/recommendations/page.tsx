@@ -1,7 +1,10 @@
 'use client'
 import { useState } from 'react'
-import { Clapperboard, Target, Info, Handshake, Dices } from 'lucide-react'
+import { Clapperboard, Info, Handshake, Dices } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Page } from '@/components/page'
+import { Empty } from '@/components/states'
+import { send } from '@/lib/api'
 import { MoviePoster } from '@/components/movie-poster'
 import { cn } from '@/lib/utils'
 import type { RecommendationsResult, Recommendation } from '@/lib/recommendations'
@@ -54,18 +57,14 @@ export default function RecommendationsPage() {
 
   const handleAdd = async (rec: Recommendation) => {
     if (!rec.tmdb) return
-    await fetch('/api/movies', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: rec.tmdb.title,
-        year: rec.tmdb.year,
-        runtime: rec.tmdb.runtime,
-        description: rec.tmdb.description,
-        posterUrl: rec.tmdb.posterUrl,
-        imdbId: rec.tmdb.imdbId,
-        tmdbId: rec.tmdb.tmdbId,
-      }),
+    await send('/api/movies', 'POST', {
+      title: rec.tmdb.title,
+      year: rec.tmdb.year,
+      runtime: rec.tmdb.runtime,
+      description: rec.tmdb.description,
+      posterUrl: rec.tmdb.posterUrl,
+      imdbId: rec.tmdb.imdbId,
+      tmdbId: rec.tmdb.tmdbId,
     })
     // Refresh to show updated alreadyInList state
     if (result) {
@@ -79,17 +78,15 @@ export default function RecommendationsPage() {
   }
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-display font-bold text-foreground mb-1">Recommendations</h1>
-        <p className="text-sm text-muted-foreground">
-          Claude analyzes what you both agreed on and suggests what to watch next.
-        </p>
-      </div>
+    <Page title="Recommendations">
+      <div className="max-w-3xl">
+      <p className="-mt-2 mb-5 text-base text-muted-foreground">
+        Claude looks at what you both agreed on and suggests what to watch next.
+      </p>
 
       {/* Controls */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-6">
-        <label className="flex items-center gap-2 cursor-pointer select-none">
+        <label className="flex min-h-11 cursor-pointer select-none items-center gap-3 text-base has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-ring">
           <input
             type="checkbox"
             className="sr-only"
@@ -99,12 +96,12 @@ export default function RecommendationsPage() {
           <div
             className={cn(
               'relative w-10 h-5 rounded-full transition-colors',
-              criterionOnly ? 'bg-primary' : 'bg-border'
+              criterionOnly ? 'bg-primary' : 'bg-input'
             )}
           >
             <span
               className={cn(
-                'absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform',
+                'absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform',
                 criterionOnly ? 'translate-x-5' : 'translate-x-0.5'
               )}
             />
@@ -123,11 +120,11 @@ export default function RecommendationsPage() {
       {/* Loading state */}
       {loading && (
         <div className="text-center py-16">
-          <Clapperboard className="w-10 h-10 mx-auto mb-4 text-primary animate-bounce" aria-hidden="true" />
+          <Clapperboard className="w-10 h-10 mx-auto mb-4 text-primary " aria-hidden="true" />
           <p className="text-primary font-medium animate-pulse">
             {LOADING_MESSAGES[loadingMsg]}
           </p>
-          <p className="text-xs text-muted-foreground mt-2">This takes 15–30 seconds</p>
+          <p className="text-sm text-muted-foreground mt-2">This takes 15–30 seconds</p>
         </div>
       )}
 
@@ -143,22 +140,20 @@ export default function RecommendationsPage() {
         <div>
           {/* Claude's reasoning */}
           {result.dataWarning && (
-            <div className="bg-downloading-bg border border-downloading/30 rounded-xl p-3 mb-4 text-xs text-downloading flex items-center gap-1.5">
+            <div className="bg-downloading-bg border border-downloading/30 rounded-xl p-3 mb-4 text-sm text-downloading flex items-center gap-1.5">
               <Info className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               {result.dataWarning}
             </div>
           )}
           {result.reasoning && (
-            <div className="bg-card border border-border rounded-xl p-4 mb-5 shadow-sm">
-              <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-1">
-                Claude&apos;s Analysis
-              </p>
-              <p className="text-sm text-muted-foreground italic">{result.reasoning}</p>
+            <div className="mb-6">
+              <h2 className="mb-1 text-lg font-bold">What you two have in common</h2>
+              <p className="max-w-prose text-base leading-relaxed">{result.reasoning}</p>
             </div>
           )}
 
           {/* Recommendation cards */}
-          <div className="space-y-4">
+          <div>
             {result.recommendations.map((rec) => (
               <RecommendationCard
                 key={`${rec.title}-${rec.year}`}
@@ -168,7 +163,7 @@ export default function RecommendationsPage() {
             ))}
           </div>
 
-          <p className="text-xs text-muted-foreground text-center mt-6">
+          <p className="text-sm text-muted-foreground text-center mt-6">
             Powered by Claude Opus · Based on {result.agreedCount} films you both agreed on
           </p>
         </div>
@@ -176,15 +171,12 @@ export default function RecommendationsPage() {
 
       {/* Empty state */}
       {!result && !loading && !error && (
-        <div className="text-center text-muted-foreground mt-16">
-          <Target className="w-10 h-10 mx-auto mb-4" aria-hidden="true" />
-          <p className="font-medium text-foreground">Ready when you are</p>
-          <p className="text-sm mt-1">
-            Rate a few films together first for the best results.
-          </p>
-        </div>
+        <Empty title="Ready when you are">
+          <p>Rate a few films together first for the best results.</p>
+        </Empty>
       )}
-    </div>
+      </div>
+    </Page>
   )
 }
 
@@ -193,43 +185,50 @@ function RecommendationCard({
   onAdd,
 }: {
   rec: Recommendation
-  onAdd: () => void
+  onAdd: () => Promise<void>
 }) {
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState(rec.alreadyInList)
+  const [failed, setFailed] = useState(false)
 
   const handleAdd = async () => {
     if (!rec.tmdb || added) return
     setAdding(true)
-    await onAdd()
-    setAdded(true)
-    setAdding(false)
+    setFailed(false)
+    try {
+      await onAdd()
+      setAdded(true)
+    } catch {
+      setFailed(true)
+    } finally {
+      setAdding(false)
+    }
   }
 
   const isConsensus = rec.type === 'consensus'
 
   return (
-    <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-      <div className="flex gap-4 p-4">
+    <div className="border-t py-2">
+      <div className="flex gap-4 py-4">
         {/* Poster */}
         <MoviePoster posterUrl={rec.tmdb?.posterUrl} title={rec.title} size="md" />
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2 mb-1">
+          <div className="mb-1 flex flex-col-reverse items-start justify-between gap-2 sm:flex-row">
             <div>
-              <h3 className="font-bold text-foreground text-sm leading-tight">
+              <h3 className="font-display text-2xl leading-tight">
                 {rec.tmdb?.title ?? rec.title}
               </h3>
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm">
                 {rec.year} · {rec.director}
                 {rec.tmdb?.runtime ? ` · ${formatRuntime(rec.tmdb.runtime)}` : ''}
               </p>
             </div>
             <span
               className={cn(
-                'flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border border-transparent',
-                isConsensus ? 'bg-downloading-bg text-primary' : 'bg-violet-bg text-violet'
+                'flex-shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold border border-transparent',
+                isConsensus ? 'bg-success-bg text-success' : 'bg-violet-bg text-violet'
               )}
             >
               {isConsensus
@@ -238,26 +237,26 @@ function RecommendationCard({
             </span>
           </div>
 
-          <p className="text-muted-foreground text-xs leading-relaxed mb-3">{rec.reason}</p>
+          <p className="mb-3 text-base leading-relaxed">{rec.reason}</p>
+          {failed && <p role="alert" className="mb-2 text-base font-medium text-destructive">That film wasn&apos;t added.</p>}
 
           {/* Add button */}
           {rec.tmdb ? (
             added ? (
-              <span className="text-xs text-muted-foreground">
-                {rec.alreadyInList ? '✓ Already in your list' : '✓ Added to watchlist'}
+              <span className="text-sm text-muted-foreground">
+                {rec.alreadyInList ? 'Already on your list' : 'Added to your list'}
               </span>
             ) : (
               <Button
                 size="sm"
-                className="text-xs"
                 onClick={handleAdd}
                 disabled={adding}
               >
-                {adding ? 'Adding…' : '+ Add to Watchlist'}
+                {adding ? 'Adding…' : failed ? 'Try adding again' : 'Add to the list'}
               </Button>
             )
           ) : (
-            <span className="text-xs text-muted-foreground italic">
+            <span className="text-sm text-muted-foreground italic">
               Search on{' '}
               <a
                 href={`https://www.imdb.com/find?q=${encodeURIComponent(rec.title)}`}
