@@ -74,9 +74,22 @@ const config: Config = {
           DEFAULT: "var(--violet)",
           bg: "var(--violet-bg)",
         },
-        header: "var(--header)",
+        shell: {
+          DEFAULT: "var(--shell)",
+          foreground: "var(--shell-foreground)",
+          muted: "var(--shell-muted)",
+        },
+        stage: {
+          DEFAULT: "var(--stage)",
+          soft: "var(--stage-soft)",
+          ink: "var(--stage-ink)",
+        },
+        "person-one": "var(--person-one)",
+        "person-two": "var(--person-two)",
+        plum: "var(--plum)",
       },
       borderRadius: {
+        xl: "calc(var(--radius) + 4px)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

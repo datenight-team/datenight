@@ -1,8 +1,12 @@
 // src/components/sidebar-utils.tsx
 'use client'
 import { useState, useEffect } from 'react'
-import { RefreshCw, Loader2, Check, X, Radio, Sparkles } from 'lucide-react'
+import { RefreshCw, Loader2, Check, X, Radio, MessageCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+// Inherits the surface it sits on: the dark sidebar or the More sheet.
+export const UTILITY_CLASS =
+  'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium opacity-90 transition-colors hover:bg-current/10 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-60'
 
 export function PlexSyncButton() {
   const [state, setState] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle')
@@ -20,17 +24,17 @@ export function PlexSyncButton() {
   }
 
   const content =
-    state === 'loading' ? { icon: <Loader2 className="w-3.5 h-3.5 animate-spin" />, text: 'Syncing…' }
-    : state === 'ok'    ? { icon: <Check className="w-3.5 h-3.5 text-success" />, text: 'Synced!' }
-    : state === 'error' ? { icon: <X className="w-3.5 h-3.5 text-destructive" />, text: 'Failed' }
-    :                     { icon: <RefreshCw className="w-3.5 h-3.5" />, text: 'Sync Plex' }
+    state === 'loading' ? { icon: <Loader2 className="h-4 w-4 animate-spin" />, text: 'Syncing…' }
+    : state === 'ok'    ? { icon: <Check className="h-4 w-4" />, text: 'Synced!' }
+    : state === 'error' ? { icon: <X className="h-4 w-4" />, text: 'Failed. Tap to retry' }
+    :                     { icon: <RefreshCw className="h-4 w-4" />, text: 'Sync Plex' }
 
   return (
     <button
       type="button"
       onClick={handleClick}
       disabled={state === 'loading'}
-      className="flex items-center gap-2.5 px-3 py-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg transition-colors w-full text-left disabled:opacity-60 disabled:cursor-not-allowed"
+      className={UTILITY_CLASS}
     >
       <span aria-hidden="true" className="flex-shrink-0">{content.icon}</span>
       {content.text}
@@ -59,17 +63,17 @@ export function StreamingRefreshButton() {
   }
 
   const content =
-    state === 'loading' ? { icon: <Loader2 className="w-3.5 h-3.5 animate-spin" />, text: 'Refreshing…' }
-    : state === 'ok'    ? { icon: <Check className="w-3.5 h-3.5 text-success" />, text: 'Refreshed!' }
-    : state === 'error' ? { icon: <X className="w-3.5 h-3.5 text-destructive" />, text: 'Failed' }
-    :                     { icon: <Radio className="w-3.5 h-3.5" />, text: 'Refresh Streaming' }
+    state === 'loading' ? { icon: <Loader2 className="h-4 w-4 animate-spin" />, text: 'Refreshing…' }
+    : state === 'ok'    ? { icon: <Check className="h-4 w-4" />, text: 'Refreshed!' }
+    : state === 'error' ? { icon: <X className="h-4 w-4" />, text: 'Failed. Tap to retry' }
+    :                     { icon: <Radio className="h-4 w-4" />, text: 'Refresh Streaming' }
 
   return (
     <button
       type="button"
       onClick={handleClick}
       disabled={state === 'loading'}
-      className="flex items-center gap-2.5 px-3 py-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg transition-colors w-full text-left disabled:opacity-60 disabled:cursor-not-allowed"
+      className={UTILITY_CLASS}
     >
       <span aria-hidden="true" className="flex-shrink-0">{content.icon}</span>
       {content.text}
@@ -98,11 +102,11 @@ export function AskClaudeLink({ className }: { className?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        'flex items-center gap-2.5 px-3 py-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg transition-colors',
+        UTILITY_CLASS,
         className
       )}
     >
-      <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Ask Claude
+      <MessageCircle className="h-4 w-4" aria-hidden="true" /> Ask Claude
     </a>
   )
 }

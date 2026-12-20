@@ -1,8 +1,11 @@
 'use client'
 import { useState } from 'react'
-import { CheckCircle2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { FilterBar } from './filter-bar'
 import { MovieCard } from './movie-card'
+import { Notice, useNotice } from './notice'
+import { Empty } from './states'
+import { send } from '@/lib/api'
 import type { Movie, User } from '@/types'
 
 type ActiveFilter = 'agreed' | 'disagreed' | 'needs_user1' | 'needs_user2'
@@ -14,6 +17,9 @@ interface WatchedClientProps {
 }
 
 export function WatchedClient({ movies, userNames, seerrUrl }: WatchedClientProps) {
+  const router = useRouter()
+  const { notice, show, error, clear } = useNotice()
+  const [hidden, setHidden] = useState<number[]>([])
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState<ActiveFilter | null>(null)
 
@@ -26,6 +32,7 @@ export function WatchedClient({ movies, userNames, seerrUrl }: WatchedClientProp
 
   const lowerSearch = search.toLowerCase()
   const filteredMovies = movies.filter((m) => {
+    if (hidden.includes(m.id)) return false
     if (!m.title.toLowerCase().includes(lowerSearch)) return false
     if (activeFilter === null) return true
     const ratings = m.ratings ?? []
@@ -36,8 +43,20 @@ export function WatchedClient({ movies, userNames, seerrUrl }: WatchedClientProp
     return activeFilter === 'agreed' ? agreed : !agreed
   })
 
+  const putBack = async (movie: Movie) => {
+    try {
+      await send(`/api/movies/${movie.id}/watched`, 'DELETE')
+      setHidden((ids) => [...ids, movie.id])
+      show({ text: `${movie.title} is back on the list.` })
+      router.refresh()
+    } catch {
+      error(`Couldn't put ${movie.title} back on the list.`, () => putBack(movie))
+    }
+  }
+
   return (
     <>
+      <Notice notice={notice} onClear={clear} />
       <FilterBar
         search={search}
         onSearchChange={setSearch}
@@ -47,21 +66,13 @@ export function WatchedClient({ movies, userNames, seerrUrl }: WatchedClientProp
       />
 
       {filteredMovies.length === 0 ? (
-        <div className="text-center text-muted-foreground mt-16">
-          <CheckCircle2 className="w-10 h-10 mx-auto mb-4" aria-hidden="true" />
-          <p className="font-medium text-foreground">
-            {search || activeFilter ? 'No movies match your filter' : 'Nothing watched yet'}
-          </p>
-          <p className="text-sm mt-1">
-            {search || activeFilter
-              ? 'Try clearing the search or filter'
-              : 'Your finished films will appear here'}
-          </p>
-        </div>
+        <Empty title={search || activeFilter ? 'No movies match your filter' : 'Nothing watched yet'}>
+          <p>{search || activeFilter ? 'Try clearing the search or filter' : 'Your finished films will appear here'}</p>
+        </Empty>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 pt-3 sm:grid-cols-3 lg:grid-cols-4">
           {filteredMovies.map((movie) => (
-            <MovieCard key={movie.id} movie={movie} userNames={userNames} seerrUrl={seerrUrl} />
+            <MovieCard key={movie.id} movie={movie} userNames={userNames} seerrUrl={seerrUrl} onPutBack={putBack} />
           ))}
         </div>
       )}

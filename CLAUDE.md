@@ -60,13 +60,13 @@ Claude is given: all 👍👍 agreed films (primary signal), 👎👎 agreed-dow
 | Decision | Choice |
 |---|---|
 | Users | Configurable via `USER1_NAME`/`USER2_NAME` env vars — named buttons, no login |
-| Style | Warm amber/cream (Warm Date Night theme) |
-| Layout | Sidebar nav |
+| Style | Painted poster: ultramarine, marigold and two cut-paper faces, light and dark (see `DESIGN.md`) |
+| Layout | Opens on `/tonight`; sidebar on desktop, five-tab bottom bar on phones |
 | Movie entry | Paste IMDB or Criterion URL |
 | Rating system | Thumbs up / thumbs down + critic's quote (Siskel & Ebert style) — `rating String` in DB |
 | Reveal | 🤝 if agreed, ⚔️ if disagreed — shown after both submit |
 | Request manager | Seerr (auto-request top 10 watchlist) |
-| After both rate | Auto-delete from Plex |
+| Files | Watching never deletes a file; "Clean up from Plex" deletes it through Seerr on request |
 | Architecture | Single Next.js container, SQLite on mounted volume |
 
 ## Agent skills

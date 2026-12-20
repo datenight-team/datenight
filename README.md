@@ -41,17 +41,18 @@ history and a third, wildcard recommendation to expand your horizons.
   <tr>
     <td align="center"><a href="datenight-watched.png"><img src="datenight-watched.png" width="260" alt="Watched"/></a><br/><sub>Watched</sub></td>
     <td align="center"><a href="datenight-watched-detail.png"><img src="datenight-watched-detail.png" width="260" alt="Review Detail"/></a><br/><sub>Review Detail</sub></td>
-    <td></td>
+    <td align="center"><a href="datenight-tonight.png"><img src="datenight-tonight.png" width="260" alt="Tonight"/></a><br/><sub>Tonight</sub></td>
   </tr>
 </table>
 
 ## Features
 
+- **Tonight** — the opening screen offers one film you can watch right now, on Plex or on a service you subscribe to, starting with the ones you both said yes to
 - **Add movies** by pasting an IMDB or Criterion Collection URL — metadata pulled from TMDB automatically. Simple and easy for anyone to understand and use.
 - **Streaming availability** — each watchlist movie shows which of your subscribed services carry it, with direct links to watch; a **▶ Streamable** filter narrows the list to films you can watch tonight; a **Refresh Streaming** button in the sidebar re-syncs availability on demand (no waiting for the 12-hour cron)
 - **Plex integration** — a "Date Night" collection is kept in sync with available movies in watch order; a **Sync Plex** button in the sidebar triggers an on-demand update
 - **Seerr integration** — for managing movie availability and handling clean up post-watch
-- **Blind ratings** — each person gives a thumbs up or down and writes a critic's quote independently (Siskel & Ebert style); results are revealed only after both have rated, with 🤝 if you agreed and ⚔️ if you didn't
+- **Blind ratings** — each person gives a thumbs up or down and writes a critic's quote independently (Siskel & Ebert style); results are revealed only after both have rated
 - **Recommendations** — Claude Opus analyzes your agreed-upon films and recommends 2 consensus picks (films you'll both likely 👍) and 1 wild card (a deliberate push outside your comfort zone); optional Criterion-only filter
 - **Ask Claude** — sidebar link opens Claude with a pre-filled prompt based on recently watched films
 

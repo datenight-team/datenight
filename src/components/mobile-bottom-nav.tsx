@@ -1,56 +1,40 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { List, CheckCircle2, PlusCircle, Heart, Target } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { NAV } from './nav-items'
 
-const tabs = [
-  { href: '/watchlist', label: 'List',     icon: List },
-  { href: '/watched',   label: 'Watched',  icon: CheckCircle2 },
-  { href: '/add',       label: 'Add',      icon: PlusCircle },
-  { href: '/match-night', label: 'Match',  icon: Heart },
-  { href: '/recommendations', label: 'Recs', icon: Target },
-]
+// Five tabs fit a thumb. Recommendations lives in More and on Tonight.
+const TABS = NAV.filter((item) => item.href !== '/recommendations')
 
 export function MobileBottomNav() {
   const pathname = usePathname()
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border flex justify-around z-50"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 1rem)' }}
+      aria-label="Main"
+      className="flex shrink-0 justify-around bg-shell px-1 pt-1 md:hidden"
+      style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
     >
-      {tabs.map(({ href, label, icon: Icon }) => {
+      {TABS.map(({ href, short, icon: Icon }) => {
         const active = pathname === href
         return (
           <Link
             key={href}
             href={href}
+            aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex flex-col items-center pt-2 pb-1 px-3 text-xs font-medium transition-colors min-w-0',
-              active ? 'text-foreground' : 'text-muted-foreground'
+              'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs',
+              active ? 'font-bold text-stage' : 'font-medium text-shell-muted'
             )}
           >
             <span
               aria-hidden="true"
-              className={cn(
-                'flex items-center justify-center w-8 h-[22px] rounded-full mb-0.5',
-                active ? 'bg-primary text-primary-foreground' : ''
-              )}
+              className={cn('flex h-7 w-12 items-center justify-center rounded-full', active && 'bg-stage text-stage-ink')}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="h-5 w-5" />
             </span>
-            <span className={cn(active ? 'font-bold' : 'font-medium')}>
-              {label}
-            </span>
-            <span
-              aria-hidden="true"
-              // invisible keeps the dot in layout flow; prevents tab labels from shifting when active tab changes
-              className={cn(
-                'h-1 w-5 rounded-full mt-0.5 transition-colors',
-                active ? 'bg-primary' : 'invisible'
-              )}
-            />
+            {short}
           </Link>
         )
       })}

@@ -8,8 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { ThumbRating } from './thumb-rating'
+import { VerdictFields } from './verdict-fields'
 import type { Movie, User, Rating, RatingValue } from '@/types'
 
 interface EditRatingDialogProps {
@@ -17,10 +16,12 @@ interface EditRatingDialogProps {
   user: User
   existingRating?: RatingValue
   existingQuote?: string
+  /** A verdict exists but stays hidden until both people have rated. */
+  sealed?: boolean
   open: boolean
   onClose: () => void
   onSaved: (updatedRatings: Rating[]) => void
-  onDeleted?: () => void
+  onDeleted?: (updatedRatings: Rating[]) => void
   userNames: Record<User, string>
 }
 
@@ -29,6 +30,7 @@ export function EditRatingDialog({
   user,
   existingRating,
   existingQuote = '',
+  sealed = false,
   open,
   onClose,
   onSaved,
@@ -42,11 +44,13 @@ export function EditRatingDialog({
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
+  const hasRating = Boolean(existingRating) || sealed
+
   const handleSave = async () => {
     if (!rating || !quote.trim()) return
     setSaving(true)
     setError(null)
-    const isNew = !existingRating
+    const isNew = !hasRating
     try {
       const res = await fetch('/api/ratings', {
         method: isNew ? 'POST' : 'PATCH',
@@ -76,7 +80,7 @@ export function EditRatingDialog({
         body: JSON.stringify({ movieId: movie.id, user }),
       })
       if (res.ok) {
-        onDeleted?.()
+        onDeleted?.((await res.json()).ratings ?? [])
       } else {
         setError('Delete failed — please try again.')
       }
@@ -89,33 +93,20 @@ export function EditRatingDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{movie.title}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
-          <p className="text-sm text-muted-foreground">{userNames[user]}&apos;s verdict</p>
-          <div>
-            <p className="text-xs text-muted-foreground mb-2">Verdict</p>
-            <ThumbRating value={rating} onChange={setRating} size="lg" />
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground mb-1">Critic&apos;s Quote</p>
-            <Textarea
-              placeholder="A sentence or two about the film..."
-              value={quote}
-              onChange={(e) => setQuote(e.target.value)}
-              className="resize-none"
-              rows={3}
-            />
-          </div>
-          {error && <p className="text-destructive text-xs">{error}</p>}
+          <p className="text-base text-muted-foreground">{userNames[user]}&apos;s verdict{sealed && '. The one you gave is sealed. Anything you save here replaces it.'}</p>
+          <VerdictFields rating={rating} onRating={setRating} quote={quote} onQuote={setQuote} />
+          {error && <p className="text-base font-medium text-destructive">{error}</p>}
           <Button
             className="w-full"
             onClick={handleSave}
             disabled={saving || !rating || !quote.trim()}
           >
-            {saving ? 'Saving…' : existingRating ? 'Save Changes' : 'Submit'}
+            {saving ? 'Saving…' : hasRating ? 'Save Changes' : 'Submit'}
           </Button>
           <Button
             variant="outline"
@@ -125,23 +116,23 @@ export function EditRatingDialog({
           >
             Cancel
           </Button>
-          {existingRating && !confirmDelete && (
+          {hasRating && !confirmDelete && (
             <Button
               variant="ghost"
-              className="w-full text-destructive hover:text-destructive hover:bg-destructive/10 text-xs"
+              className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
               onClick={() => setConfirmDelete(true)}
               disabled={saving}
             >
               Delete Review
             </Button>
           )}
-          {existingRating && confirmDelete && (
+          {hasRating && confirmDelete && (
             <div className="space-y-2 pt-1 border-t border-border">
               <p className="text-xs text-center text-muted-foreground">Are you sure?</p>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  className="flex-1 text-xs"
+                  className="flex-1"
                   onClick={() => setConfirmDelete(false)}
                   disabled={deleting}
                 >
@@ -149,7 +140,7 @@ export function EditRatingDialog({
                 </Button>
                 <Button
                   variant="destructive"
-                  className="flex-1 text-xs"
+                  className="flex-1"
                   onClick={handleDelete}
                   disabled={deleting}
                 >

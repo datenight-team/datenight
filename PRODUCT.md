@@ -54,13 +54,14 @@ A watchlist for exactly two people, where neither sees the other's verdict until
 - Only the TMDB key is needed to add films. Seerr, Plex and Claude are optional, and the app must stay usable without them.
 - Names are configurable, so copy and layouts cannot assume particular names or lengths.
 - Recommendations take roughly 15 to 30 seconds. Match Night can pause for a few seconds while it refills its deck.
-- Marking a film watched asks Seerr to delete its media, if Seerr has it.
+- Marking a film watched never deletes its file, and can be undone until someone rates it. Deleting the file is a separate, confirmed choice that goes through Seerr.
 
 **Terminology:** Watch List, Watched, Match Night, Verdict, Critic's Quote, Consensus, Wild Card.
 
 **Undecided**
 
-- The watchlist is ordered and a reorder endpoint exists, but no screen currently lets anyone change the order.
+- The app opens on Tonight, which offers one film that can be watched now. Mutual Match Night picks come first, then the list's own order.
+- The watchlist's order can be changed from each film's window.
 
 ## Brand Commitments
 

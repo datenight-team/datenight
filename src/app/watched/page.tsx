@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db'
 import { getUserNames } from '@/lib/users'
 import { getConfig } from '@/lib/config'
 import { sealRatings } from '@/lib/ratings'
+import { Page } from '@/components/page'
 import { WatchedClient } from '@/components/watched-client'
 import type { Movie, Rating } from '@/types'
 
@@ -20,13 +21,12 @@ export default async function WatchedPage() {
   ])
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-display font-bold text-foreground mb-6">Watched</h1>
+    <Page title="Watched" aside={`${movies.length} films`}>
       <WatchedClient
         movies={movies.map((m) => ({ ...m, ratings: sealRatings(m.ratings as Rating[]) })) as Movie[]}
         userNames={userNames}
         seerrUrl={config.seerrPublicUrl || null}
       />
-    </div>
+    </Page>
   )
 }

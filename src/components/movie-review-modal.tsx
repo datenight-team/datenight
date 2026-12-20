@@ -1,113 +1,52 @@
 'use client'
-import { Handshake, Swords } from 'lucide-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { MoviePoster } from './movie-poster'
-import { ThumbRating } from './thumb-rating'
-import type { Movie, Rating, User, RatingValue } from '@/types'
+import { CleanupFile } from './cleanup-file'
+import { Faces } from './faces'
+import { Verdicts } from './verdicts'
+import { USER_KEYS } from '@/lib/user-utils'
+import type { Movie, Rating, User } from '@/types'
 
 interface MovieReviewModalProps {
   movie: Movie
   ratings: Rating[]
   userNames: Record<User, string>
+  seerrUrl?: string | null
   open: boolean
   onClose: () => void
   onEditUser: (user: User) => void
+  onPutBack?: () => void
 }
 
-export function MovieReviewModal({
-  movie,
-  ratings,
-  userNames,
-  open,
-  onClose,
-  onEditUser,
-}: MovieReviewModalProps) {
-  const r1 = ratings.find((r) => r.user === 'user1')
-  const r2 = ratings.find((r) => r.user === 'user2')
-  const bothRated = !!r1 && !!r2
-  const agreed = bothRated && r1.rating === r2.rating
-
-  const renderReviewPanel = (user: User, rating: Rating | undefined) => {
-    if (!rating) {
-      return (
-        <div className="bg-muted rounded-xl p-4 border border-border">
-          <p className="text-xs font-bold text-muted-foreground mb-2">{userNames[user]}</p>
-          <p className="text-sm text-muted-foreground italic">No review yet</p>
-        </div>
-      )
-    }
-    return (
-      <div className="bg-background rounded-xl p-4 border border-border">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-bold text-foreground">{userNames[user]}</span>
-          <ThumbRating value={rating.rating as RatingValue} readonly size="sm" />
-        </div>
-        <p className="text-sm text-muted-foreground italic leading-relaxed">
-          &ldquo;{rating.quote}&rdquo;
-        </p>
-      </div>
-    )
-  }
+export function MovieReviewModal({ movie, ratings, userNames, seerrUrl, open, onClose, onEditUser, onPutBack }: MovieReviewModalProps) {
+  const of = (user: User) => ratings.find((r) => r.user === user)
+  const both = ratings.length === 2
+  const agreed = both && ratings[0].rating === ratings[1].rating
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose() }}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <div className="flex gap-4 items-start">
-            <MoviePoster posterUrl={movie.posterUrl} title={movie.title} size="md" />
-            <div className="min-w-0">
-              <DialogTitle className="text-base font-bold text-foreground leading-tight mb-1">
-                {movie.title}
-              </DialogTitle>
-              <p className="text-sm text-muted-foreground mb-2">{movie.year}</p>
-              {bothRated && (
-                <span className="inline-flex items-center gap-1.5 bg-muted rounded-full px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  {agreed
-                    ? <><Handshake className="w-3.5 h-3.5" aria-hidden="true" /> You agreed</>
-                    : <><Swords className="w-3.5 h-3.5" aria-hidden="true" /> You disagreed</>}
-                </span>
-              )}
-            </div>
-          </div>
+      <DialogContent className="max-w-lg" aria-describedby={undefined}>
+        <DialogHeader className="text-left">
+          <DialogTitle>{movie.title}</DialogTitle>
+          <p className="text-base text-muted-foreground">{movie.year}{both && <span> · <span>{agreed ? 'You agreed' : 'You disagreed'}</span></span>}</p>
         </DialogHeader>
-
-        {ratings.length === 0 ? (
-          <p className="text-sm text-muted-foreground italic text-center py-6">No reviews yet</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-2">
-            {renderReviewPanel('user1', r1)}
-            {renderReviewPanel('user2', r2)}
-          </div>
-        )}
-
-        <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
-          <div className="flex gap-3 flex-wrap">
-            <button
-              type="button"
-              onClick={() => onEditUser('user1')}
-              className="text-sm min-h-[44px] flex items-center text-muted-foreground hover:text-primary transition-colors"
-            >
-              Edit {userNames.user1}&apos;s review
-            </button>
-            <button
-              type="button"
-              onClick={() => onEditUser('user2')}
-              className="text-sm min-h-[44px] flex items-center text-muted-foreground hover:text-primary transition-colors"
-            >
-              Edit {userNames.user2}&apos;s review
-            </button>
-          </div>
-          <Button data-testid="modal-close-btn" size="sm" onClick={onClose}>
-            Close
-          </Button>
-        </DialogFooter>
+        <div className="cut-field -mx-6 overflow-hidden">
+          <Faces className="h-44" one={both ? of('user1')?.rating : null} two={both ? of('user2')?.rating : null} />
+        </div>
+        {ratings.length === 0 ? <p className="text-base text-muted-foreground">No reviews yet</p> : <Verdicts ratings={ratings} userNames={userNames} />}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {USER_KEYS.map((user) => (
+            <Button key={user} variant={of(user) ? 'outline' : 'default'} className="whitespace-normal" onClick={() => onEditUser(user)}>
+              {of(user) ? 'Edit' : 'Add'} {userNames[user]}&apos;s review
+            </Button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 border-t pt-2">
+          {movie.seerrMediaId && <CleanupFile movieId={movie.id} />}
+          {onPutBack && <button type="button" onClick={onPutBack} className="min-h-11 text-base font-medium underline underline-offset-4">Put back on the list</button>}
+          {seerrUrl && <a href={`${seerrUrl}/movie/${movie.tmdbId}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-base font-medium underline underline-offset-4">View in Seerr</a>}
+          <Button data-testid="modal-close-btn" variant="ghost" className="ml-auto" onClick={onClose}>Close</Button>
+        </div>
       </DialogContent>
     </Dialog>
   )

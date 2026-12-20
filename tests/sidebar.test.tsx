@@ -16,6 +16,7 @@ import { Sidebar } from '@/components/sidebar'
 describe('Sidebar', () => {
   it('renders primary nav links', () => {
     render(<Sidebar />)
+    expect(screen.getByRole('link', { name: /tonight/i })).toHaveAttribute('href', '/tonight')
     expect(screen.getByRole('link', { name: /watch list/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /watched/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /add movie/i })).toBeInTheDocument()

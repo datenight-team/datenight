@@ -1,18 +1,12 @@
-// src/components/rating-dialog.tsx
 'use client'
 import { useState } from 'react'
-import { Loader2, Handshake, Swords } from 'lucide-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { ThumbRating } from './thumb-rating'
+import { Faces } from './faces'
+import { VerdictFields } from './verdict-fields'
+import { Verdicts } from './verdicts'
+import { recallUser, remember, send } from '@/lib/api'
 import { otherUser, USER_KEYS } from '@/lib/user-utils'
-import { cn } from '@/lib/utils'
 import type { Movie, User, Rating, RatingValue } from '@/types'
 
 type Step = 'who' | 'form' | 'waiting' | 'reveal'
@@ -20,162 +14,121 @@ type Step = 'who' | 'form' | 'waiting' | 'reveal'
 interface RatingDialogProps {
   movie: Movie
   open: boolean
-  onClose: () => void
-  onComplete: () => void
   userNames: Record<User, string>
+  /** Closes only when someone asks: the reveal must never disappear by itself. */
+  onClose: (outcome: 'unmarked' | 'marked' | 'rated') => void
 }
 
-export function RatingDialog({ movie, open, onClose, onComplete, userNames }: RatingDialogProps) {
+export function RatingDialog({ movie, open, onClose, userNames }: RatingDialogProps) {
   const [step, setStep] = useState<Step>('who')
-  const [currentUser, setCurrentUser] = useState<User | null>(null)
-  const [rating, setRating] = useState<RatingValue | undefined>(undefined)
+  const [marked, setMarked] = useState(false)
+  const [user, setUser] = useState<User | null>(null)
+  const [rating, setRating] = useState<RatingValue | undefined>()
   const [quote, setQuote] = useState('')
   const [ratings, setRatings] = useState<Rating[]>([])
-  const [submitting, setSubmitting] = useState(false)
-  const canSubmit = rating !== undefined && quote.trim().length > 0
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const handleUserSelect = async (user: User) => {
-    if (step === 'who') {
-      await fetch(`/api/movies/${movie.id}/watched`, { method: 'POST' })
+  const order = recallUser() === 'user2' ? [...USER_KEYS].reverse() : USER_KEYS
+  const close = () => onClose(ratings.length > 0 ? 'rated' : marked ? 'marked' : 'unmarked')
+
+  const start = async (next: User) => {
+    setError(null)
+    if (!marked) {
+      setBusy(true)
+      try {
+        await send(`/api/movies/${movie.id}/watched`, 'POST')
+        setMarked(true)
+        remember('datenight-user', next)
+      } catch {
+        setError(`Couldn't mark ${movie.title} as watched. Try again.`)
+        return
+      } finally {
+        setBusy(false)
+      }
     }
-    setCurrentUser(user)
+    setUser(next)
     setRating(undefined)
     setQuote('')
     setStep('form')
   }
 
-  const handleSubmit = async () => {
-    if (!currentUser || !rating || !quote.trim()) {
-      setError('Please give a verdict and write your critic\'s quote.')
-      return
-    }
+  const submit = async () => {
+    if (!user || !rating || !quote.trim()) return
     setError(null)
-    setSubmitting(true)
+    setBusy(true)
     try {
-      const res = await fetch('/api/ratings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ movieId: movie.id, user: currentUser, rating, quote }),
+      const data = await send<{ complete: boolean; ratings: Rating[] }>('/api/ratings', 'POST', {
+        movieId: movie.id, user, rating, quote,
       })
-      const data = await res.json()
       setRatings(data.ratings)
-      setRating(undefined)
-      setQuote('')
-
-      if (data.complete) {
-        setStep('reveal')
-        onComplete()
-      } else {
-        setCurrentUser(otherUser(currentUser))
-        setStep('waiting')
-      }
+      setStep(data.complete ? 'reveal' : 'waiting')
+    } catch {
+      setError("Your verdict wasn't saved. It's still here, so try again.")
     } finally {
-      setSubmitting(false)
+      setBusy(false)
     }
   }
 
-  const other = currentUser ? otherUser(currentUser) : null
+  const verdict = (u: User) => ratings.find((r) => r.user === u)?.rating
+  const other = user ? otherUser(user) : null
+  const agreed = verdict('user1') === verdict('user2')
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-sm">
+    <Dialog open={open} onOpenChange={(o) => !o && close()}>
+      <DialogContent className={step === 'reveal' ? 'max-w-lg' : 'max-w-md'} aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>{movie.title}</DialogTitle>
+          <DialogTitle>{step === 'reveal' ? (agreed ? 'You agreed!' : 'You disagreed!') : movie.title}</DialogTitle>
         </DialogHeader>
 
         {step === 'who' && (
-          <div className="space-y-3 py-2">
-            <p className="text-sm text-muted-foreground">Who&apos;s rating this one?</p>
-            {USER_KEYS.map((user) => (
-              <Button
-                key={user}
-                className="w-full"
-                onClick={() => handleUserSelect(user)}
-              >
-                {userNames[user]}
+          <div className="space-y-3">
+            <p className="text-base text-muted-foreground">
+              Who&apos;s giving a verdict first? This also moves the film to Watched. The file stays on Plex.
+            </p>
+            {order.map((u) => (
+              <Button key={u} size="lg" className="w-full" disabled={busy} onClick={() => start(u)}>
+                {userNames[u]}
               </Button>
             ))}
           </div>
         )}
 
-        {step === 'form' && currentUser && (
-          <div className={cn('space-y-4 py-2', submitting && 'pointer-events-none opacity-50')}>
-            <p className="text-sm text-muted-foreground">
-              {userNames[currentUser]}&apos;s verdict on <em>{movie.title}</em>
+        {step === 'form' && user && (
+          <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); submit() }}>
+            <p className="text-base text-muted-foreground">
+              {userNames[user]}&apos;s verdict. It stays sealed until you&apos;ve both rated.
             </p>
-            <div>
-              <p className="text-xs text-muted-foreground mb-2">Verdict</p>
-              <ThumbRating value={rating} onChange={setRating} size="lg" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">
-                Critic&apos;s Quote <span aria-hidden="true" className="text-destructive">*</span>
-              </p>
-              <Textarea
-                placeholder="A sentence or two about the film..."
-                value={quote}
-                onChange={(e) => setQuote(e.target.value)}
-                className="resize-none"
-                rows={3}
-              />
-            </div>
-            {error && <p className="text-destructive text-xs">{error}</p>}
-            <Button
-              className="w-full"
-              onClick={handleSubmit}
-              disabled={submitting || !canSubmit}
-            >
-              {submitting ? 'Submitting…' : 'Submit'}
+            <VerdictFields rating={rating} onRating={setRating} quote={quote} onQuote={setQuote} />
+            <Button type="submit" size="lg" className="w-full" disabled={busy || !rating || !quote.trim()}>
+              {busy ? 'Sealing…' : 'Submit verdict'}
             </Button>
-          </div>
+          </form>
         )}
 
-        {step === 'waiting' && other && (
-          <div className="space-y-4 py-2 text-center">
-            <Loader2 className="w-8 h-8 mx-auto text-muted-foreground animate-spin" aria-hidden="true" />
-            <p className="text-sm text-muted-foreground">
-              Waiting for <strong>{userNames[other]}</strong> to weigh in…
+        {step === 'waiting' && user && other && (
+          <div className="space-y-4">
+            <div className="cut-field -mx-6 overflow-hidden"><Faces className="h-40" /></div>
+            <p className="text-base">
+              {userNames[user]}&apos;s verdict is sealed. Pass the phone to <strong>{userNames[other]}</strong>.
             </p>
-            <Button
-              className="w-full"
-              onClick={() => handleUserSelect(other)}
-            >
-              I&apos;m {userNames[other]} — Rate Now
-            </Button>
+            <Button size="lg" className="w-full" onClick={() => start(other)}>I&apos;m {userNames[other]}</Button>
+            <Button variant="outline" className="w-full" onClick={close}>Finish later in Watched</Button>
           </div>
         )}
 
         {step === 'reveal' && (
-          <div className="space-y-4 py-2">
-            <p className="flex justify-center text-muted-foreground">
-              {ratings.length === 2 && ratings[0].rating === ratings[1].rating
-                ? <Handshake className="w-8 h-8" aria-hidden="true" />
-                : <Swords className="w-8 h-8" aria-hidden="true" />}
-            </p>
-            <p className="text-sm text-center text-muted-foreground font-medium">
-              {ratings.length === 2 && ratings[0].rating === ratings[1].rating
-                ? 'You agree!'
-                : 'You disagree!'}
-            </p>
-            {ratings.map((r) => (
-              <div key={r.user} className="bg-background border border-border rounded-lg p-3">
-                <div className="flex justify-between items-center mb-1">
-                  <span className="font-semibold text-foreground text-sm">{userNames[r.user as User]}</span>
-                  <ThumbRating value={r.rating ?? undefined} readonly size="sm" />
-                </div>
-                <p className="text-muted-foreground text-xs italic">&ldquo;{r.quote}&rdquo;</p>
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={onClose}
-            >
-              Done
-            </Button>
+          <div className="space-y-5">
+            <div className="cut-field -mx-6 overflow-hidden">
+              <Faces className="h-52" one={verdict('user1')} two={verdict('user2')} />
+            </div>
+            <p className="text-base text-muted-foreground">{movie.title}</p>
+            <Verdicts ratings={ratings} userNames={userNames} />
+            <Button size="lg" className="w-full" onClick={close}>Done</Button>
           </div>
         )}
+
+        {error && <p role="alert" className="text-base font-medium text-destructive">{error}</p>}
       </DialogContent>
     </Dialog>
   )

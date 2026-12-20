@@ -1,89 +1,260 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @config "../../tailwind.config.ts";
 
+@font-face {
+  font-family: "Bagel Fat One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/bagel-fat-one-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bagel Fat One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/bagel-fat-one-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/familjen-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --background: oklch(97% 0.018 75);
-  --foreground: oklch(24% 0.02 50);
-  --card: oklch(99% 0.007 75);
-  --card-foreground: oklch(24% 0.02 50);
-  --popover: oklch(99% 0.007 75);
-  --popover-foreground: oklch(24% 0.02 50);
-  --primary: oklch(58% 0.15 55);
-  --primary-foreground: oklch(100% 0 0);
-  --secondary: oklch(95.5% 0.02 72);
-  --secondary-foreground: oklch(24% 0.02 50);
-  --muted: oklch(94% 0.008 70);
-  --muted-foreground: oklch(46% 0.02 50);
-  --accent: oklch(95.5% 0.02 72);
-  --accent-foreground: oklch(24% 0.02 50);
-  --destructive: oklch(60% 0.13 25);
-  --destructive-foreground: oklch(100% 0 0);
-  --border: oklch(89% 0.02 68);
-  --input: oklch(89% 0.02 68);
-  --ring: oklch(58% 0.15 55);
-  --radius: 0.875rem;
+  --background: #dfe3ff;
+  --foreground: #161f5c;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary: #1d2a7a;
+  --primary-foreground: #ffffff;
+  --secondary: #cdd4ff;
+  --muted: #eceeff;
+  --muted-foreground: #46508f;
+  --accent: #cdd4ff;
+  --destructive: #b32a17;
+  --destructive-foreground: #ffffff;
+  --border: #b4bdf3;
+  --input: #7d88cf;
+  --ring: #1d2a7a;
+  --rose: #a3230f;
+  --rose-bg: #ffd9d0;
+  --success: #0a5f41;
+  --success-bg: #c4eedb;
+  --queued: #26368f;
+  --queued-bg: #d3d9ff;
+  --downloading: #6b4300;
+  --downloading-bg: #ffe2a1;
+  --violet: #75205a;
+  --violet-bg: #f7d5ea;
+  --card-foreground: #161f5c;
+  --popover-foreground: #161f5c;
+  --secondary-foreground: #161f5c;
+  --accent-foreground: #161f5c;
+  --radius: 0.625rem;
 
-  --rose: oklch(60% 0.13 25);
-  --rose-bg: oklch(94% 0.04 25);
-  --success: oklch(54% 0.11 150);
-  --success-bg: oklch(93% 0.045 150);
-  --queued: oklch(50% 0.09 255);
-  --queued-bg: oklch(93% 0.03 255);
-  --downloading: oklch(52% 0.1 55);
-  --downloading-bg: oklch(94% 0.045 70);
-  --violet: oklch(56% 0.14 300);
-  --violet-bg: oklch(93% 0.035 300);
-  --header: oklch(24% 0.02 50);
+  /* The painted world. These stay the same in both themes. */
+  --shell: #141d58;
+  --shell-foreground: #f3f1ff;
+  --shell-muted: #c9cdf5;
+  --stage: #f4b61f;
+  --stage-soft: #ffd970;
+  --stage-ink: #161f5c;
+  --person-one: #e8482f;
+  --person-two: #7fd1ae;
+  --plum: #8f2f6b;
 
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bagel Fat One", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
 
 .dark {
-  --background: oklch(22% 0.014 55);
-  --foreground: oklch(93% 0.01 70);
-  --card: oklch(27% 0.016 55);
-  --card-foreground: oklch(93% 0.01 70);
-  --popover: oklch(27% 0.016 55);
-  --popover-foreground: oklch(93% 0.01 70);
-  --primary: oklch(62% 0.15 55);
-  --primary-foreground: oklch(100% 0 0);
-  --secondary: oklch(32% 0.018 55);
-  --secondary-foreground: oklch(93% 0.01 70);
-  --muted: oklch(33% 0.012 55);
-  --muted-foreground: oklch(65% 0.015 60);
-  --accent: oklch(32% 0.018 55);
-  --accent-foreground: oklch(93% 0.01 70);
-  --destructive: oklch(58% 0.16 20);
-  --destructive-foreground: oklch(100% 0 0);
-  --border: oklch(37% 0.02 55);
-  --input: oklch(37% 0.02 55);
-  --ring: oklch(62% 0.15 55);
-
-  --rose: oklch(75% 0.13 25);
-  --rose-bg: oklch(32% 0.06 25);
-  --success: oklch(72% 0.11 150);
-  --success-bg: oklch(30% 0.05 150);
-  --queued: oklch(78% 0.08 255);
-  --queued-bg: oklch(30% 0.04 255);
-  --downloading: oklch(78% 0.09 55);
-  --downloading-bg: oklch(32% 0.05 70);
-  --violet: oklch(76% 0.12 300);
-  --violet-bg: oklch(30% 0.05 300);
-  --header: oklch(16% 0.014 55);
+  color-scheme: dark;
+  --background: #1d2a7a;
+  --foreground: #f3f1ff;
+  --card: #283690;
+  --popover: #202d80;
+  --primary: #f4b61f;
+  --primary-foreground: #161f5c;
+  --secondary: #3545a8;
+  --muted: #23308a;
+  --muted-foreground: #cdd2fa;
+  --accent: #3545a8;
+  --destructive: #ff9a86;
+  --destructive-foreground: #161f5c;
+  --border: #4757bb;
+  --input: #8290e6;
+  --ring: #ffd970;
+  --rose: #ffc0b2;
+  --rose-bg: #7a2230;
+  --success: #a4ebcd;
+  --success-bg: #14533f;
+  --queued: #dfe3ff;
+  --queued-bg: #3f50ba;
+  --downloading: #ffdd85;
+  --downloading-bg: #5c4510;
+  --violet: #ffcdec;
+  --violet-bg: #6b2454;
+  --card-foreground: #f3f1ff;
+  --popover-foreground: #f3f1ff;
+  --secondary-foreground: #f3f1ff;
+  --accent-foreground: #f3f1ff;
 }
 
-body {
-  @apply bg-background text-foreground font-sans;
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--border);
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-synthesis: none;
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+    scrollbar-color: var(--input) transparent;
+  }
+
+  ::selection {
+    background: var(--stage);
+    color: var(--stage-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  h1, .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
 }
 
-h1, h2, .font-display {
-  font-family: var(--font-display);
+/* The one large field: cut a little off-true, like painted paper. */
+.cut-field {
+  background: var(--stage);
+  color: var(--stage-ink);
+  clip-path: polygon(0 12px, 38% 0, 100% 16px, 100% calc(100% - 12px), 62% 100%, 0 calc(100% - 18px));
+}
+.cut-field :focus-visible {
+  outline-color: var(--stage-ink);
+}
+
+.eye-open {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eye-open 700ms cubic-bezier(0.16, 1, 0.3, 1) 250ms backwards;
+}
+@keyframes eye-open {
+  from { transform: scaleY(0.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .scrollbar-hide {
   scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;

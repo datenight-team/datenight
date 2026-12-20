@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Users, Clapperboard, Download, Tv, Bot, Play, Eye, EyeOff, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { send } from '@/lib/api'
 
 interface Field {
   key: string
@@ -138,6 +139,7 @@ export function SettingsForm({
   const [values, setValues] = useState<Record<string, string>>(initialValues)
   const [revealed, setRevealed] = useState<Record<string, boolean>>({})
   const [saving, setSaving] = useState(false)
+  const [result, setResult] = useState<'saved' | 'failed' | null>(null)
   const [providers, setProviders] = useState<StreamingProviderOption[]>([])
   // tracks which region the current providers list was fetched for;
   // differs from `region` while a fetch is in flight → derived loading state
@@ -179,12 +181,16 @@ export function SettingsForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
-    await fetch('/api/settings', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    })
-    setSaving(false)
+    setResult(null)
+    try {
+      await send('/api/settings', 'PUT', values)
+      setResult('saved')
+    } catch {
+      setResult('failed')
+      return
+    } finally {
+      setSaving(false)
+    }
     if (redirectTo) router.push(redirectTo)
   }
 
@@ -193,37 +199,37 @@ export function SettingsForm({
       {SECTIONS.map((section) => (
         <div
           key={section.title}
-          className="bg-card rounded-xl border border-border mb-5 overflow-hidden"
+          className="border-t py-6 first:border-t-0 first:pt-0"
         >
-          <div className="flex items-center gap-2 px-5 py-3 bg-muted border-b border-border">
-            <section.icon className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <span className="font-semibold text-sm text-foreground">{section.title}</span>
+          <div className="mb-4 flex flex-wrap items-baseline gap-x-3">
+            <section.icon className="h-5 w-5 self-center text-muted-foreground" aria-hidden="true" />
+            <h2 className="text-xl font-bold">{section.title}</h2>
             {section.description && (
-              <span className="ml-auto text-xs text-muted-foreground">{section.description}</span>
+              <span className="text-sm text-muted-foreground">{section.description}</span>
             )}
           </div>
-          <div className="px-5 py-5 flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             {section.rows.map((row) => (
               <div
                 key={row.fields.map((f) => f.key).join('-')}
-                className={row.fields.length === 2 ? 'grid grid-cols-2 gap-4' : 'grid grid-cols-1'}
+                className={row.fields.length === 2 ? 'grid grid-cols-1 gap-5 sm:grid-cols-2' : 'grid grid-cols-1'}
               >
                 {row.fields.map((field) => (
                   <div key={field.key} className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-2">
                       <label
                         htmlFor={field.key}
-                        className="text-xs font-semibold text-foreground uppercase tracking-wide"
+                        className="text-base font-bold"
                       >
                         {field.label}
                       </label>
                       {field.badge === 'required' && (
-                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-downloading-bg text-primary border border-border">
+                        <span className="rounded-full bg-downloading-bg px-2 py-0.5 text-xs font-bold text-downloading">
                           required
                         </span>
                       )}
                       {field.badge === 'optional' && (
-                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                        <span className="rounded-full px-2 py-0.5 text-xs font-bold bg-muted text-muted-foreground">
                           optional
                         </span>
                       )}
@@ -235,30 +241,30 @@ export function SettingsForm({
                         value={values[field.key] ?? ''}
                         onChange={(e) => set(field.key, e.target.value)}
                         placeholder={field.placeholder}
-                        className={field.sensitive ? 'pr-9' : ''}
+                        className={field.sensitive ? 'pr-12' : ''}
                       />
                       {field.sensitive && (
                         <button
                           type="button"
                           onClick={() => toggleReveal(field.key)}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary"
-                          title={revealed[field.key] ? 'Hide' : 'Reveal'}
+                          className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-primary"
+                          aria-label={`${revealed[field.key] ? 'Hide' : 'Show'} ${field.label}`}
                         >
                           {revealed[field.key] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                       )}
                     </div>
                     {(field.hint || field.hintUrl) && (
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground">
                         {field.hint}{field.hint && field.hintUrl ? ' ' : ''}
                         {field.hintUrl && (
                           <a
                             href={field.hintUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-primary hover:underline"
+                            className="font-bold text-foreground underline underline-offset-4"
                           >
-                            {field.hintLinkText ?? field.hintUrl} ↗
+                            {field.hintLinkText ?? field.hintUrl}
                           </a>
                         )}
                         {field.hintSuffix ? ` ${field.hintSuffix}` : ''}
@@ -273,17 +279,17 @@ export function SettingsForm({
       ))}
 
       {/* Streaming section — custom layout (provider checkboxes don't fit the text-field pattern) */}
-      <div className="bg-card rounded-xl border border-border mb-5 overflow-hidden">
-        <div className="flex items-center gap-2 px-5 py-3 bg-muted border-b border-border">
-          <Play className="w-4 h-4 text-muted-foreground" fill="currentColor" aria-hidden="true" />
-          <span className="font-semibold text-sm text-foreground">Streaming</span>
-          <span className="ml-auto text-xs text-muted-foreground">Optional — for streaming availability</span>
+      <div className="border-t py-6 first:border-t-0 first:pt-0">
+        <div className="mb-4 flex flex-wrap items-baseline gap-x-3">
+          <Play className="h-5 w-5 self-center text-muted-foreground" fill="currentColor" aria-hidden="true" />
+          <h2 className="text-xl font-bold">Streaming</h2>
+          <span className="text-sm text-muted-foreground">Optional — for streaming availability</span>
         </div>
-        <div className="px-5 py-5 flex flex-col gap-5">
+        <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="streaming_region"
-              className="text-xs font-semibold text-foreground uppercase tracking-wide"
+              className="text-base font-bold"
             >
               Region
             </label>
@@ -291,7 +297,7 @@ export function SettingsForm({
               id="streaming_region"
               value={values.streaming_region ?? 'US'}
               onChange={(e) => set('streaming_region', e.target.value)}
-              className="w-64 rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-11 w-full max-w-72 rounded-lg border-2 border-input bg-card px-3 text-base text-foreground"
             >
               <option value="AR">Argentina</option>
               <option value="AU">Australia</option>
@@ -323,19 +329,19 @@ export function SettingsForm({
               <option value="GB">United Kingdom</option>
               <option value="US">United States</option>
             </select>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Determines which streaming services are shown.
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
+            <span className="text-base font-bold">
               Your Streaming Services
             </span>
             {loadingProviders ? (
-              <p className="text-xs text-muted-foreground">Loading providers…</p>
+              <p className="text-sm text-muted-foreground">Loading providers…</p>
             ) : providers.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 No providers found. Check your TMDB API key and region above.
               </p>
             ) : (
@@ -346,11 +352,12 @@ export function SettingsForm({
                     <button
                       key={p.providerId}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => toggleProvider(p.providerId)}
-                      className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      className={`flex items-center min-h-11 gap-2 rounded-lg border-2 px-3 text-sm font-bold transition-colors ${
                         selected
                           ? 'border-transparent bg-primary text-primary-foreground'
-                          : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
+                          : 'border-input bg-transparent text-foreground hover:bg-accent hover:text-foreground'
                       }`}
                     >
                       {/* biome-ignore lint/performance/noImgElement: small fixed-size icon with onError fallback */}
@@ -370,16 +377,16 @@ export function SettingsForm({
                 })}
               </div>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Select the services you subscribe to. Movies available on these services will show Watch buttons.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-2 pb-6">
-        <p className="text-sm text-muted-foreground">
-          Changes are saved to the database and take effect immediately.
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+        <p role="status" className={`text-base ${result === 'failed' ? 'font-medium text-destructive' : 'text-muted-foreground'}`}>
+          {result === 'saved' ? 'Saved.' : result === 'failed' ? "Your settings weren't saved. Try again." : 'Changes take effect as soon as you save.'}
         </p>
         <Button
           type="submit"
