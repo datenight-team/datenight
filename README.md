@@ -19,42 +19,68 @@ Criterion link. Once it's on the list, you can manage the availability of the
 film for watching. The app will automatically keep a collection in sync for you
 as things arrive.
 
+When it's time to watch something, the app opens on **Tonight** and offers one
+film that's ready right now. Say yes, or pass and see the next one. Can't find
+anything you both want? **Match Night** lets you each vote on new films
+separately, and anything you both like joins the list.
+
 The fun starts _after_ you've watched a movie together. Marking a movie watched
 gives you both an opportunity to rate the movie and leave a little review.
-Ratings are thumps up/down, Siskel-and-Ebert style. The app won't show you the
+Ratings are thumbs up/down, Siskel-and-Ebert style. The app won't show you the
 other partner's rating on a movie until you've both entered your rating. No
-influencing each other's opinions!
+influencing each other's opinions! Once both are in, the two of you see them
+together.
 
 There's a recommendation interface as well. You give it a Claude API key and it
 uses your watch history to recommend films based on things you've both agreed
-on. It recommends to things it thinks you'll both agree on based on your
-history and a third, wildcard recommendation to expand your horizons.
+on. It recommends two films it thinks you'll both like and a third, wildcard
+recommendation to expand your horizons.
 
 ## Screenshots
 
+On a phone, in dark mode:
+
 <table>
   <tr>
-    <td align="center"><a href="datenight-watch-list.png"><img src="datenight-watch-list.png" width="260" alt="Watchlist"/></a><br/><sub>Watchlist</sub></td>
-    <td align="center"><a href="datenight-add-movie.png"><img src="datenight-add-movie.png" width="260" alt="Add Movie"/></a><br/><sub>Add Movie</sub></td>
-    <td align="center"><a href="datenight-recommendations.png"><img src="datenight-recommendations.png" width="260" alt="Recommendations"/></a><br/><sub>Recommendations</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="datenight-watched.png"><img src="datenight-watched.png" width="260" alt="Watched"/></a><br/><sub>Watched</sub></td>
-    <td align="center"><a href="datenight-watched-detail.png"><img src="datenight-watched-detail.png" width="260" alt="Review Detail"/></a><br/><sub>Review Detail</sub></td>
-    <td align="center"><a href="datenight-tonight.png"><img src="datenight-tonight.png" width="260" alt="Tonight"/></a><br/><sub>Tonight</sub></td>
+    <td align="center"><a href="datenight-phone-tonight.png"><img src="datenight-phone-tonight.png" width="190" alt="Tonight on a phone: one film offered between two cut-paper faces"/></a><br/><sub>Tonight</sub></td>
+    <td align="center"><a href="datenight-phone-match-night.png"><img src="datenight-phone-match-night.png" width="190" alt="Match Night on a phone: a film with Not for me and I'd watch it buttons"/></a><br/><sub>Match Night</sub></td>
+    <td align="center"><a href="datenight-phone-verdict.png"><img src="datenight-phone-verdict.png" width="190" alt="Rating a film on a phone: thumbs up or down and a critic's quote"/></a><br/><sub>Your verdict</sub></td>
+    <td align="center"><a href="datenight-phone-reveal.png"><img src="datenight-phone-reveal.png" width="190" alt="The reveal on a phone: both faces open their eyes and both verdicts show"/></a><br/><sub>The reveal</sub></td>
   </tr>
 </table>
+
+On a desktop, in light mode:
+
+<table>
+  <tr>
+    <td align="center"><a href="datenight-tonight.png"><img src="datenight-tonight.png" width="260" alt="Tonight on a desktop"/></a><br/><sub>Tonight</sub></td>
+    <td align="center"><a href="datenight-watch-list.png"><img src="datenight-watch-list.png" width="260" alt="Watch List grouped by what is ready"/></a><br/><sub>Watch List</sub></td>
+    <td align="center"><a href="datenight-add-movie.png"><img src="datenight-add-movie.png" width="260" alt="Adding a film from an IMDB link"/></a><br/><sub>Add Movie</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="datenight-watched.png"><img src="datenight-watched.png" width="260" alt="Watched films with agreements and disagreements"/></a><br/><sub>Watched</sub></td>
+    <td align="center"><a href="datenight-watched-detail.png"><img src="datenight-watched-detail.png" width="260" alt="Both verdicts for one film"/></a><br/><sub>Both verdicts</sub></td>
+    <td align="center"><a href="datenight-recommendations.png"><img src="datenight-recommendations.png" width="260" alt="Two consensus picks and a wild card"/></a><br/><sub>Recommendations</sub></td>
+  </tr>
+</table>
+
+The people, reviews and recommendations shown are made up.
 
 ## Features
 
 - **Tonight** — the opening screen offers one film you can watch right now, on Plex or on a service you subscribe to, starting with the ones you both said yes to
 - **Add movies** by pasting an IMDB or Criterion Collection URL — metadata pulled from TMDB automatically. Simple and easy for anyone to understand and use.
-- **Streaming availability** — each watchlist movie shows which of your subscribed services carry it, with direct links to watch; a **▶ Streamable** filter narrows the list to films you can watch tonight; a **Refresh Streaming** button in the sidebar re-syncs availability on demand (no waiting for the 12-hour cron)
+- **Match Night** — each of you votes on suggested films separately, from the Criterion Collection and popular titles; when you both say yes, the film joins the list
+- **Watch List** — grouped into Ready, On the way and Not downloaded; open a film to mark it watched, download it, move it up or down, or remove it
+- **Streaming availability** — each film shows which of your subscribed services carry it, with a link to watch; a **Streamable** filter narrows the list to films you can watch tonight; a **Refresh Streaming** button in the sidebar re-syncs availability on demand (no waiting for the 12-hour cron)
 - **Plex integration** — a "Date Night" collection is kept in sync with available movies in watch order; a **Sync Plex** button in the sidebar triggers an on-demand update
-- **Seerr integration** — for managing movie availability and handling clean up post-watch
-- **Blind ratings** — each person gives a thumbs up or down and writes a critic's quote independently (Siskel & Ebert style); results are revealed only after both have rated
-- **Recommendations** — Claude Opus analyzes your agreed-upon films and recommends 2 consensus picks (films you'll both likely 👍) and 1 wild card (a deliberate push outside your comfort zone); optional Criterion-only filter
-- **Ask Claude** — sidebar link opens Claude with a pre-filled prompt based on recently watched films
+- **Seerr integration** — requests downloads and tracks when films are ready. Marking a film watched never deletes its file; **Clean up from Plex** in the film's review window does, after asking you to confirm
+- **Blind ratings** — each person gives a thumbs up or down and writes a critic's quote independently (Siskel & Ebert style); both verdicts stay sealed until you've each rated, then open together
+- **Recommendations** — Claude Opus analyzes your agreed-upon films and recommends 2 consensus picks (films you'll both likely enjoy) and 1 wild card (a deliberate push outside your comfort zone); optional Criterion-only filter
+- **Ask Claude** — opens Claude with a pre-filled prompt based on recently watched films
+- **Light and dark themes** — follows your device until you choose one
+
+On a phone, the sidebar's extras (Recommendations, Sync Plex, Refresh Streaming, Ask Claude, dark mode and Settings) are in the **⋯** menu at the top right.
 
 ## Configuration
 
@@ -123,14 +149,17 @@ make help       # full list of available commands
 
 ## Troubleshooting
 
-**Watchlist movies all show "Checking…" for streaming availability**
-Streaming data hasn't synced yet. It runs automatically on movie add and every 12 hours thereafter, but a fresh install or a newly added subscription won't have data until the first sync completes. Click **📡 Refresh Streaming** in the sidebar to trigger an immediate re-sync. Configure which services to track in Settings → Streaming.
+**Films say "Streaming not checked yet"**
+Streaming data hasn't synced yet. It runs automatically on movie add and every 12 hours thereafter, but a fresh install or a newly added subscription won't have data until the first sync completes. Click **Refresh Streaming** in the sidebar (or the **⋯** menu on a phone) to trigger an immediate re-sync. Configure which services to track in Settings → Streaming.
 
-**Movies show "Not Requested" and never download**
-Seerr integration is failing silently. Check that the Seerr URL and Seerr API key are correct in the Configuration section of the application and that the container can reach Seerr. The sync job runs every 5 minutes — check logs: `make docker-logs`.
+**Films stay on "Not downloaded"**
+The app probably can't reach Seerr. Check that the Seerr URL and API key are correct in Settings and that the container can reach Seerr. The sync job runs every 5 minutes — check logs: `make docker-logs`.
 
 **Plex collection isn't updating**
-Check the Plex URL and the Plex token. The Plex token expires occasionally; get a fresh one from Settings → Troubleshooting → Get Token in the Plex UI. The collection syncs as part of the same 5-minute cron job as Seerr, or use the **🎭 Sync Plex** button in the sidebar for an immediate update.
+Check the Plex URL and the Plex token. The Plex token expires occasionally; get a fresh one from Settings → Troubleshooting → Get Token in the Plex UI. The collection syncs as part of the same 5-minute cron job as Seerr, or use **Sync Plex** in the sidebar (or the **⋯** menu on a phone) for an immediate update.
+
+**"Clean up from Plex" says the file wasn't deleted**
+The app deletes files through Seerr, so Seerr needs a working Radarr connection. Films marked watched in older versions may have lost their Seerr record; delete those files in Radarr or Plex instead.
 
 **Add Movie shows an error for a valid URL**
 The Movie Database API key is likely missing or wrong. Test it: `curl "https://api.themoviedb.org/3/movie/550?api_key=YOUR_KEY"` — should return JSON, not an auth error.
@@ -146,7 +175,7 @@ make docker-shell     # production — shell inside the running container
 ```
 
 **Recommendations page shows an error or returns nothing useful**
-Make sure the Anthropoic API key is set and valid. Note, you cannot use a long lived OAuth key on your plan for this. Anthropic will insist you use an API key that's attached to pay-as-go credits. The feature works best after you've rated a few films together — the more you've agreed on, the sharper the recommendations.
+Make sure the Anthropic API key is set and valid. Note, you cannot use a long lived OAuth key on your plan for this. Anthropic will insist you use an API key that's attached to pay-as-go credits. The feature works best after you've rated a few films together — the more you've agreed on, the sharper the recommendations.
 
 **Container won't start / exits immediately**
 Run `make docker-logs`. The most common cause is a missing environment variable or a database migration failure on first boot.
